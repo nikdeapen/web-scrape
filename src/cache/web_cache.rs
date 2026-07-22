@@ -1,121 +1,138 @@
-use crate::Error;
-use clerr::{Code, Report};
 use enc::base_64::Base64Encoder;
-use enc::hex::HexEncoder;
-use enc::StringEncoder;
-use file_storage::{FilePath, FolderPath};
-use web_url::WebUrl;
+use file_storage::FolderPath;
 
-/// Responsible for caching web data.
+/// Responsible for caching data from the web.
 #[derive(Clone, Debug)]
 pub struct WebCache {
-    local: Option<FolderPath>,
-    remote: Option<FolderPath>,
-    encoder: Base64Encoder,
-    extension: String,
+    pub(super) local: Option<FolderPath>,
+    pub(super) remote: Option<FolderPath>,
+    pub(super) encoder: Base64Encoder,
+    pub(super) extension: String,
+}
+
+impl WebCache {
+    //! Constants
+
+    /// The default file extension.
+    const DEFAULT_FILE_EXTENSION: &'static str = "web-cache";
 }
 
 impl WebCache {
     //! Construction
 
-    /// Creates a new web cache.
+    /// Creates a new [WebCache].
+    ///
+    /// The `local` cache is read first.
+    /// The `remote` cache is only read if the item was not found in the `local` cache.
     pub fn new(local: Option<FolderPath>, remote: Option<FolderPath>) -> Self {
         Self {
             local,
             remote,
             encoder: Base64Encoder::url_safe_encoder(),
-            extension: ".web-cache".to_string(),
+            extension: Self::DEFAULT_FILE_EXTENSION.to_string(),
         }
     }
 }
 
-impl WebCache {
-    //! Read
-
-    /// Reads the optional cached data for the `url`.
-    pub fn read(&self, url: &WebUrl) -> Result<Option<Vec<u8>>, Error> {
-        if let Some(local) = &self.local {
-            let file: FilePath = self.file_for_root(url, local)?;
-            if let Some(data) = file.read_as_vec_if_exists()? {
-                return Ok(Some(data));
-            }
-        }
-
-        if let Some(remote) = &self.remote {
-            let file: FilePath = self.file_for_root(url, remote)?;
-            if let Some(data) = file.read_as_vec_if_exists()? {
-                return Ok(Some(data));
-            }
-        }
-
-        Ok(None)
+impl Default for WebCache {
+    fn default() -> Self {
+        Self::new(None, None)
     }
 }
 
 impl WebCache {
-    //! Write
+    //! Caches
 
-    /// Overwrites the cached `data` for the `url`.
-    pub fn write(&self, url: &WebUrl, data: &[u8]) -> Result<(), Error> {
-        if let Some(local) = &self.local {
-            self.write_to_root(url, data, local)?;
-        }
-        if let Some(remote) = &self.remote {
-            self.write_to_root(url, data, remote)?;
-        }
-        Ok(())
+    /// Gets the local cache folder.
+    pub fn local(&self) -> Option<&FolderPath> {
+        self.local.as_ref()
     }
 
-    /// Writes the `data` from the `url` to the `root` folder.
-    fn write_to_root(&self, url: &WebUrl, data: &[u8], root: &FolderPath) -> Result<(), Error> {
-        let file: FilePath = self.file_for_root(url, root)?;
-        file.delete()?;
-        Ok(file.write_data_if_not_exists(data).map(|_| ())?)
+    /// Sets the `local` cache folder.
+    pub fn set_local<F>(&mut self, local: F)
+    where
+        F: Into<Option<FolderPath>>,
+    {
+        self.local = local.into();
+    }
+
+    /// Sets the `local` cache folder.
+    pub fn with_local<F>(mut self, local: F) -> Self
+    where
+        F: Into<Option<FolderPath>>,
+    {
+        self.set_local(local);
+        self
+    }
+
+    /// Gets the remote cache folder.
+    pub fn remote(&self) -> Option<&FolderPath> {
+        self.remote.as_ref()
+    }
+
+    /// Sets the `remote` cache folder.
+    pub fn set_remote<F>(&mut self, remote: F)
+    where
+        F: Into<Option<FolderPath>>,
+    {
+        self.remote = remote.into();
+    }
+
+    /// Sets the `remote` cache folder.
+    pub fn with_remote<F>(mut self, remote: F) -> Self
+    where
+        F: Into<Option<FolderPath>>,
+    {
+        self.set_remote(remote);
+        self
     }
 }
 
 impl WebCache {
-    //! Files
+    //! Encoder
 
-    /// Gets the file for the `url` given the `root` folder.
-    fn file_for_root(&self, url: &WebUrl, root: &FolderPath) -> Result<FilePath, Error> {
-        let folder_char: char = self.folder_char(url.as_str());
-        let base_64: String = self
-            .encoder
-            .encode_as_string(url.as_str().as_bytes())
-            .map_err(|e| {
-                Error::Other(Report::from(Code::error(
-                    "WEB_CACHE_BASE_64",
-                    format!("error converting the URL to base-64: {} -- {}", url, e),
-                )))
-            })?;
-        let extra: usize = folder_char.len_utf8()
-            + root.path().file_separator().len_utf8()
-            + base_64.len()
-            + self.extension.len();
-        root.path()
-            .clone_with_extra_capacity(extra)
-            .with_appended_char(folder_char)
-            .make_folder()
-            .to_path()
-            .with_appended(base_64.as_str())
-            .with_appended(self.extension.as_str())
-            .to_file()
-            .map_err(|e| {
-                Error::Other(Report::from(Code::error(
-                    "WEB_CACHE_INVALID_EXTENSION",
-                    format!("the file extension makes the path a folder: {}", e),
-                )))
-            })
+    /// Gets the base-64 encoder.
+    pub fn encoder(&self) -> &Base64Encoder {
+        &self.encoder
     }
 
-    /// Gets the folder char for the cache `key`. (a single lowercase hex char)
-    fn folder_char(&self, key: &str) -> char {
-        let mut fold: u8 = 0;
-        for byte in key.as_bytes() {
-            fold ^= byte;
-        }
-        let (_, hex) = HexEncoder::LOWER.encode_chars(fold);
-        hex
+    /// Sets the base-64 `encoder`.
+    pub fn set_encoder(&mut self, encoder: Base64Encoder) {
+        self.encoder = encoder;
+    }
+
+    /// Sets the base-64 `encoder`.
+    pub fn with_encoder(mut self, encoder: Base64Encoder) -> Self {
+        self.set_encoder(encoder);
+        self
+    }
+}
+
+impl WebCache {
+    //! Extension
+
+    /// Gets the cache file extension. (without the leading '.')
+    pub fn extension(&self) -> &str {
+        self.extension.as_str()
+    }
+
+    /// Sets the cache file `extension`. (without the leading '.')
+    pub fn set_extension<S>(&mut self, extension: S)
+    where
+        S: Into<String>,
+    {
+        let extension: String = extension.into();
+        debug_assert!(!extension.is_empty());
+        debug_assert!(!extension.starts_with('.'));
+        self.extension = extension;
+    }
+
+    /// Sets the cache file `extension`. (without the leading '.')
+    pub fn with_extension<S>(mut self, extension: S) -> Self
+    where
+        S: Into<String>,
+    {
+        self.set_extension(extension);
+        self
     }
 }

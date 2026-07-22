@@ -20,11 +20,11 @@ impl WebSource {
     //! Construction
 
     /// Creates a new web source.
-    pub fn new(headers: HeaderMap, cache: WebCache) -> Self {
+    pub fn new() -> Self {
         Self {
             client: Client::default(),
-            headers,
-            cache,
+            headers: HeaderMap::default(),
+            cache: WebCache::default(),
         }
     }
 }

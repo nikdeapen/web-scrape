@@ -11,6 +11,9 @@ pub enum Error {
     /// An uncategorized error.
     Other(Report),
 
+    /// The cache file name was invalid.
+    InvalidCacheFileName(file_storage::Error),
+
     /// The web data was not properly UTF-8 encoded.
     InvalidString(FromUtf8Error),
 
@@ -64,6 +67,9 @@ impl Display for Error {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Other(report) => write!(f, "{}", report),
+            Self::InvalidCacheFileName(error) => {
+                write!(f, "invalid cache file name: {}", error)
+            }
             Self::InvalidString(error) => write!(f, "invalid utf-8 string: {}", error),
             Self::InvalidResponseStatus(status) => {
                 write!(f, "invalid response status: {}", status)
@@ -82,6 +88,7 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Other(report) => Some(report),
+            Self::InvalidCacheFileName(error) => Some(error),
             Self::InvalidString(error) => Some(error),
             Self::Cache(error) => Some(error),
             Self::Source(error) => Some(error),
