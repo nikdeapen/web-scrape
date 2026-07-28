@@ -4,17 +4,25 @@ This library aids in scraping data from the web.
 
 ## Features & Dependencies
 
-    web-scrape = "0.11.0-rc.2"
+    web-scrape = "0.11.0-rc.3"
 
-There are currently no optional features.
+### Features
+
+    json            # for deserializing json responses with `serde_json`
 
 ### Dependencies
 
-    bytes           # for downloading downloading
+    address         # for host representation
+    bytes           # for downloading data
     clerr           # for error reporting
-    colored         # for error reporting
     enc             # for web-cache file-name encoding
     file-storage    # for web-caching
+    http            # for header & status representation
     web-url         # for url representation
     reqwest         # for data sourcing
     scraper         # for scraping
+    serde           # for json deserialization        (feature: json)
+    serde_json      # for json deserialization        (feature: json)
+
+The dependencies exposed by the public API are re-exported, so clients do not need to declare them
+separately. Use `web_scrape::http::HeaderMap` rather than adding `http` to your own manifest.

@@ -15,20 +15,11 @@ pub enum ScrapeError {
     /// Expected a single value or no values but got multiple.
     ExpectedOptionalGotMultiple { selection: String },
 
+    /// The selected element did not have the expected attribute.
+    MissingAttribute { selection: String, att: String },
+
     /// An uncategorized error.
     Other(String),
-}
-
-impl From<String> for ScrapeError {
-    fn from(message: String) -> Self {
-        Self::Other(message)
-    }
-}
-
-impl From<&str> for ScrapeError {
-    fn from(message: &str) -> Self {
-        Self::Other(message.to_string())
-    }
 }
 
 impl Display for ScrapeError {
@@ -45,6 +36,9 @@ impl Display for ScrapeError {
             }
             Self::ExpectedOptionalGotMultiple { selection } => {
                 write!(f, "expected one or none, got multiple: {}", selection)
+            }
+            Self::MissingAttribute { selection, att } => {
+                write!(f, "missing attribute '{}': {}", att, selection)
             }
             Self::Other(message) => {
                 write!(f, "error scraping page: {}", message)

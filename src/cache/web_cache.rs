@@ -1,3 +1,4 @@
+use crate::Error;
 use enc::base_64::Base64Encoder;
 use file_storage::FolderPath;
 
@@ -89,6 +90,15 @@ impl WebCache {
 }
 
 impl WebCache {
+    //! Roots
+
+    /// Gets the configured cache root folders in read order. (`local` first, then `remote`)
+    pub(super) fn roots(&self) -> impl Iterator<Item = &FolderPath> {
+        self.local.iter().chain(self.remote.iter())
+    }
+}
+
+impl WebCache {
     //! Encoder
 
     /// Gets the base-64 encoder.
@@ -117,22 +127,36 @@ impl WebCache {
     }
 
     /// Sets the cache file `extension`. (without the leading '.')
-    pub fn set_extension<S>(&mut self, extension: S)
+    pub fn set_extension<S>(&mut self, extension: S) -> Result<(), Error>
     where
         S: Into<String>,
     {
         let extension: String = extension.into();
-        debug_assert!(!extension.is_empty());
-        debug_assert!(!extension.starts_with('.'));
+        let error_message: Option<&str> = if extension.is_empty() {
+            Some("the extension cannot be empty")
+        } else if extension.starts_with('.') {
+            Some("the extension cannot start with a '.'")
+        } else if extension.contains('/') || extension.contains('\\') {
+            Some("the extension cannot contain a path separator")
+        } else {
+            None
+        };
+        if let Some(error_message) = error_message {
+            return Err(Error::InvalidExtension {
+                extension,
+                error_message: error_message.to_string(),
+            });
+        }
         self.extension = extension;
+        Ok(())
     }
 
     /// Sets the cache file `extension`. (without the leading '.')
-    pub fn with_extension<S>(mut self, extension: S) -> Self
+    pub fn with_extension<S>(mut self, extension: S) -> Result<Self, Error>
     where
         S: Into<String>,
     {
-        self.set_extension(extension);
-        self
+        self.set_extension(extension)?;
+        Ok(self)
     }
 }
