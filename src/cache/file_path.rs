@@ -11,31 +11,40 @@ impl WebCache {
     //! File Path
 
     /// Gets the [FilePath] for the `url` in the `root` folder.
-    pub(super) fn file_path(&self, url: &WebUrl, folder: &FolderPath) -> Result<FilePath, Error> {
-        let path: String = self.relative_path(url);
-        let file: FilePath = folder
+    pub(super) fn file_path(&self, url: &WebUrl, root: &FolderPath) -> Result<FilePath, Error> {
+        let path: String = self.relative_path(url)?;
+        let file: FilePath = root
             .clone_with_extra_capacity(path.len())
             .to_path()
             .with_appended(&path)
             .to_file()
-            .map_err(Error::InvalidCacheFileName)?;
+            .map_err(Error::Storage)?;
         Ok(file)
     }
 
+    /// Gets the [FolderPath] for the `host` in the `root` folder.
+    pub(super) fn host_path(&self, host: HostRef, root: &FolderPath) -> FolderPath {
+        let path: String = format!("{}/", self.reverse_host(host));
+        root.clone_with_extra_capacity(path.len())
+            .to_path()
+            .with_appended(&path)
+            .make_folder()
+    }
+
     /// Gets the cache file path for the `url` relative to the cache root.
-    fn relative_path(&self, url: &WebUrl) -> String {
-        format!(
+    fn relative_path(&self, url: &WebUrl) -> Result<String, Error> {
+        Ok(format!(
             "{}/{}/{}.{}",
-            self.reverse_domain(url.host()),
+            self.reverse_host(url.host()),
             self.shard_folder_name(url),
-            self.file_name(url),
+            self.file_name(url)?,
             self.extension
-        )
+        ))
     }
 
     /// Reverses the `host` parts if it is a domain, otherwise returns the ip address.
     /// (`:` -> `_` so ipv6 addresses make valid folder names on all platforms)
-    fn reverse_domain(&self, host: HostRef) -> String {
+    fn reverse_host(&self, host: HostRef) -> String {
         match host {
             HostRef::Address(address) => address.to_string().replace(':', "_"),
             HostRef::Name(name) => name
@@ -48,10 +57,13 @@ impl WebCache {
     }
 
     /// Gets the file name for the `url` without the extension.
-    fn file_name(&self, url: &WebUrl) -> String {
-        self.encoder
-            .encode_as_string(url.as_str().as_bytes())
-            .unwrap()
+    ///
+    /// Note: The name is the base-64 of the entire url, so it grows at 4/3 the length of the url.
+    /// Against the 255 byte `NAME_MAX` on most filesystems this caps usable urls at ~183 chars;
+    /// longer ones fail the cache write with `ENAMETOOLONG`. Truncating with a hash suffix would
+    /// lift the cap. ¯\_(ツ)_/¯
+    fn file_name(&self, url: &WebUrl) -> Result<String, Error> {
+        Ok(self.encoder.encode_as_string(url.as_str().as_bytes())?)
     }
 
     /// Gets the shard folder name for the `url`.

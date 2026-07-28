@@ -1,0 +1,39 @@
+use crate::scrape::ScrapeError::ExpectedOptionalGotMultiple;
+use crate::scrape::{ScrapeError, WebScraper};
+use scraper::element_ref::Select;
+use scraper::Selector;
+
+impl<'a> WebScraper<'a> {
+    //! Optional
+
+    /// Scrapes the optional instance of the `selection`.
+    pub fn optional<T, F>(self, selection: &str, scrape: F) -> Result<Option<T>, ScrapeError>
+    where
+        F: Fn(WebScraper) -> Result<T, ScrapeError>,
+    {
+        let selector: Selector = Self::selector(selection)?;
+        let mut select: Select = self.element.select(&selector);
+        if let Some(first) = select.next() {
+            let first: T = scrape(first.into())?;
+            if select.next().is_some() {
+                Err(ExpectedOptionalGotMultiple {
+                    selection: selection.to_string(),
+                })
+            } else {
+                Ok(Some(first))
+            }
+        } else {
+            Ok(None)
+        }
+    }
+
+    /// Scrapes the optional instance of the `selection` text.
+    pub fn optional_text(self, selection: &str) -> Result<Option<String>, ScrapeError> {
+        self.optional(selection, |s| Ok(s.text()))
+    }
+
+    /// Scrapes the optional instance of the `selection` html.
+    pub fn optional_html(self, selection: &str) -> Result<Option<String>, ScrapeError> {
+        self.optional(selection, |s| Ok(s.html()))
+    }
+}

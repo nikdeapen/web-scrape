@@ -1,91 +1,136 @@
 use crate::cache::WebCache;
-use crate::error::Error;
-use crate::scrape::{ScrapeError, Scraper};
-use bytes::Bytes;
-use reqwest::blocking::{Client, Request, Response};
-use reqwest::header::HeaderMap;
-use reqwest::{Method, StatusCode, Url};
-use scraper::Html;
-use web_url::WebUrl;
+use crate::Error;
+use file_storage::FolderPath;
+use http::header::{HeaderMap, HeaderName, HeaderValue};
+use http::header::{InvalidHeaderName, InvalidHeaderValue};
+use reqwest::blocking::Client;
 
 /// Responsible for sourcing data from the web.
 #[derive(Clone, Debug, Default)]
 pub struct WebSource {
-    client: Client,
-    headers: HeaderMap,
-    cache: WebCache,
+    pub(super) client: Client,
+    pub(super) headers: HeaderMap,
+    pub(super) cache: WebCache,
 }
 
 impl WebSource {
-    //! Scrape
+    //! Headers
 
-    /// Scrapes the content from the `url` with the `scrape` function.
-    pub fn scrape<F, T>(&self, url: &WebUrl, scrape: F) -> Result<T, Error>
+    /// Gets the headers sent with each request.
+    pub fn headers(&self) -> &HeaderMap {
+        &self.headers
+    }
+
+    /// Gets the mutable headers sent with each request.
+    pub fn headers_mut(&mut self) -> &mut HeaderMap {
+        &mut self.headers
+    }
+
+    /// Sets the header with the `name` and `value`.
+    pub fn set_header(&mut self, name: &str, value: &str) -> Result<(), Error> {
+        let header_name: HeaderName =
+            name.parse()
+                .map_err(|e: InvalidHeaderName| Error::InvalidHeader {
+                    name: name.to_string(),
+                    error_message: e.to_string(),
+                })?;
+        let header_value: HeaderValue =
+            value
+                .parse()
+                .map_err(|e: InvalidHeaderValue| Error::InvalidHeader {
+                    name: name.to_string(),
+                    error_message: e.to_string(),
+                })?;
+        self.headers.insert(header_name, header_value);
+        Ok(())
+    }
+
+    /// Sets the header with the `name` and `value`.
+    pub fn with_header(mut self, name: &str, value: &str) -> Result<Self, Error> {
+        self.set_header(name, value)?;
+        Ok(self)
+    }
+
+    /// Sets the 'User Agent' header `value`.
+    pub fn set_user_agent(&mut self, user_agent: &str) -> Result<(), Error> {
+        self.set_header("user-agent", user_agent)
+    }
+
+    /// Sets the 'User Agent' header `value`.
+    pub fn with_user_agent(mut self, user_agent: &str) -> Result<Self, Error> {
+        self.set_user_agent(user_agent)?;
+        Ok(self)
+    }
+}
+
+impl WebSource {
+    //! Cache
+
+    /// Gets the web cache.
+    pub fn cache(&self) -> &WebCache {
+        &self.cache
+    }
+
+    /// Sets the web `cache`.
+    pub fn set_cache(&mut self, cache: WebCache) {
+        self.cache = cache;
+    }
+
+    /// Sets the web `cache`.
+    pub fn with_cache(mut self, cache: WebCache) -> Self {
+        self.set_cache(cache);
+        self
+    }
+}
+
+impl WebSource {
+    //! Local Cache
+
+    /// Gets the local cache folder.
+    pub fn local_cache(&self) -> Option<&FolderPath> {
+        self.cache.local()
+    }
+
+    /// Sets the `local` cache folder.
+    pub fn set_local_cache<F>(&mut self, local: F)
     where
-        F: Fn(Scraper) -> Result<T, ScrapeError>,
+        F: Into<Option<FolderPath>>,
     {
-        let content: String = self.get(url)?;
-        let document: Html = Html::parse_document(content.as_str());
-        let scraper: Scraper = Scraper::from(document.root_element());
-        Ok(scrape(scraper)?)
+        self.cache.set_local(local);
+    }
+
+    /// Sets the `local` cache folder.
+    pub fn with_local_cache<F>(mut self, local: F) -> Self
+    where
+        F: Into<Option<FolderPath>>,
+    {
+        self.set_local_cache(local);
+        self
     }
 }
 
 impl WebSource {
-    //! Get
+    //! Remote Cache
 
-    /// Gets the text content from the `url`.
-    pub fn get(&self, url: &WebUrl) -> Result<String, Error> {
-        Ok(String::from_utf8(self.get_data(url)?)?)
+    /// Gets the remote cache folder.
+    pub fn remote_cache(&self) -> Option<&FolderPath> {
+        self.cache.remote()
     }
 
-    /// Gets the data content from the `url`.
-    pub fn get_data(&self, url: &WebUrl) -> Result<Vec<u8>, Error> {
-        if let Some(cached) = self.cache.read(url)? {
-            return Ok(cached);
-        }
-        let data: Vec<u8> = self.download(Method::GET, url)?;
-        self.cache.write(url, data.as_slice())?;
-        Ok(data)
-    }
-}
-
-impl WebSource {
-    //! Download
-
-    /// Downloads the data from the `url`.
-    fn download(&self, method: Method, url: &WebUrl) -> Result<Vec<u8>, Error> {
-        let response: Response = self.client.execute(self.create_request(method, url)?)?;
-        match response.status() {
-            StatusCode::OK | StatusCode::NO_CONTENT => {
-                let content: Bytes = response.bytes()?;
-                Ok(content.to_vec())
-            }
-            status => Err(Error::InvalidResponseStatus(status)),
-        }
+    /// Sets the `remote` cache folder.
+    pub fn set_remote_cache<F>(&mut self, remote: F)
+    where
+        F: Into<Option<FolderPath>>,
+    {
+        self.cache.set_remote(remote);
     }
 
-    /// Creates the request.
-    fn create_request(&self, method: Method, url: &WebUrl) -> Result<Request, Error> {
-        if url.scheme().as_str() != "http" && url.scheme().as_str() != "https" {
-            return Err(Error::InvalidURL {
-                url: url.clone(),
-                error_message: "the scheme must be 'http' or 'https'".to_string(),
-            });
-        }
-        // clone to strip the fragment without modifying the caller's url
-        let mut url: WebUrl = url.clone();
-        url.set_fragment(None);
-        let mut request: Request = Request::new(
-            method,
-            Url::parse(url.as_str()).map_err(|e| Error::InvalidURL {
-                url: url.clone(),
-                error_message: e.to_string(),
-            })?,
-        );
-        for (name, value) in &self.headers {
-            request.headers_mut().insert(name, value.clone());
-        }
-        Ok(request)
+    /// Sets the `remote` cache folder.
+    pub fn with_remote_cache<F>(mut self, remote: F) -> Self
+    where
+        F: Into<Option<FolderPath>>,
+    {
+        self.set_remote_cache(remote);
+        self
     }
 }
