@@ -9,24 +9,11 @@ use scraper::Html;
 use web_url::WebUrl;
 
 /// Responsible for sourcing data from the web.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct WebSource {
     client: Client,
     headers: HeaderMap,
     cache: WebCache,
-}
-
-impl WebSource {
-    //! Construction
-
-    /// Creates a new web source.
-    pub fn new(headers: HeaderMap, cache: WebCache) -> Self {
-        Self {
-            client: Client::default(),
-            headers,
-            cache,
-        }
-    }
 }
 
 impl WebSource {

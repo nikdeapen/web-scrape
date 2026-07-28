@@ -1,0 +1,110 @@
+use crate::cache::WebCache;
+use crate::Error;
+use address::HostRef;
+use enc::hex::HexEncoder;
+use enc::StringEncoder;
+use file_storage::{FilePath, FolderPath};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use web_url::WebUrl;
+
+impl WebCache {
+    //! File Path
+
+    /// Gets the [FilePath] for the `url` in the `root` folder.
+    pub(super) fn file_path(&self, url: &WebUrl, folder: &FolderPath) -> Result<FilePath, Error> {
+        let path: String = self.relative_path(url);
+        let file: FilePath = folder
+            .clone_with_extra_capacity(path.len())
+            .to_path()
+            .with_appended(&path)
+            .to_file()
+            .map_err(Error::InvalidCacheFileName)?;
+        Ok(file)
+    }
+
+    /// Gets the cache file path for the `url` relative to the cache root.
+    fn relative_path(&self, url: &WebUrl) -> String {
+        format!(
+            "{}/{}/{}.{}",
+            self.reverse_domain(url.host()),
+            self.shard_folder_name(url),
+            self.file_name(url),
+            self.extension
+        )
+    }
+
+    /// Reverses the `host` parts if it is a domain, otherwise returns the ip address.
+    /// (`:` -> `_` so ipv6 addresses make valid folder names on all platforms)
+    fn reverse_domain(&self, host: HostRef) -> String {
+        match host {
+            HostRef::Address(address) => address.to_string().replace(':', "_"),
+            HostRef::Name(name) => name
+                .name()
+                .split('.')
+                .rev()
+                .collect::<Vec<&str>>()
+                .join("."),
+        }
+    }
+
+    /// Gets the file name for the `url` without the extension.
+    fn file_name(&self, url: &WebUrl) -> String {
+        self.encoder
+            .encode_as_string(url.as_str().as_bytes())
+            .unwrap()
+    }
+
+    /// Gets the shard folder name for the `url`.
+    ///
+    /// The shard folder is computed by hashing the `url` into two hex chars.
+    /// The folder sharding prevents performance issues with large caches.
+    fn shard_folder_name(&self, url: &WebUrl) -> String {
+        let (a, b) = self.hash(url.as_str());
+        let mut name: String = String::with_capacity(2);
+        name.push(a);
+        name.push(b);
+        name
+    }
+
+    /// Hashes the `key` into two hex chars.
+    ///
+    /// Note: Things will break if the [DefaultHasher] is updated. ¯\_(ツ)_/¯
+    fn hash(&self, key: &str) -> (char, char) {
+        let mut hasher: DefaultHasher = DefaultHasher::new();
+        key.hash(&mut hasher);
+        let hash: u8 = hasher.finish() as u8;
+        HexEncoder::LOWER.encode_chars(hash)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use file_storage::StoragePath;
+
+    #[test]
+    fn file_path() {
+        let test_cases: &[(&str, &str)] = &[
+            (
+                "https://example.com/one",
+                "/cache/com.example/85/aHR0cHM6Ly9leGFtcGxlLmNvbS9vbmU.web-cache",
+            ),
+            (
+                "https://example.com/two",
+                "/cache/com.example/41/aHR0cHM6Ly9leGFtcGxlLmNvbS90d28.web-cache",
+            ),
+            (
+                "https://127.0.0.1/three",
+                "/cache/127.0.0.1/3d/aHR0cHM6Ly8xMjcuMC4wLjEvdGhyZWU.web-cache",
+            ),
+        ];
+
+        let cache: WebCache = WebCache::default();
+        let root: FolderPath = StoragePath::parse("/cache/").unwrap().make_folder();
+        for (url, expected) in test_cases {
+            let url: WebUrl = url.parse().unwrap();
+            let result: String = cache.file_path(&url, &root).unwrap().to_string();
+            assert_eq!(result, *expected);
+        }
+    }
+}
