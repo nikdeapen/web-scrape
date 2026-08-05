@@ -4,7 +4,7 @@ This library aids in scraping data from the web.
 
 ## Features & Dependencies
 
-    web-scrape = "0.11.0-rc.3"
+    web-scrape = "0.11.0-rc.4"
 
 ### Features
 
@@ -13,7 +13,6 @@ This library aids in scraping data from the web.
 ### Dependencies
 
     address         # for host representation
-    bytes           # for downloading data
     clerr           # for error reporting
     enc             # for web-cache file-name encoding
     file-storage    # for web-caching

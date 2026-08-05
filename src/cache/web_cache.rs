@@ -25,6 +25,7 @@ impl WebCache {
     ///
     /// The `local` cache is read first.
     /// The `remote` cache is only read if the item was not found in the `local` cache.
+    /// A `remote` cache hit is written back to the `local` cache.
     pub fn new(local: Option<FolderPath>, remote: Option<FolderPath>) -> Self {
         Self {
             local,

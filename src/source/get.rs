@@ -13,6 +13,11 @@ impl WebSource {
         Ok(String::from_utf8(self.get_data(url)?)?)
     }
 
+    /// Parses the `url` and gets the text content.
+    pub fn get_str(&self, url: &str) -> Result<String, Error> {
+        self.get(&Self::parse_url(url)?)
+    }
+
     /// Gets the data content from the `url`.
     ///
     /// A `204` response yields no data and is not cached.
@@ -27,5 +32,10 @@ impl WebSource {
             }
             None => Ok(Vec::default()),
         }
+    }
+
+    /// Parses the `url` and gets the data content.
+    pub fn get_data_str(&self, url: &str) -> Result<Vec<u8>, Error> {
+        self.get_data(&Self::parse_url(url)?)
     }
 }

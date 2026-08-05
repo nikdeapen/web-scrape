@@ -27,6 +27,11 @@ impl<'a> WebScraper<'a> {
         }
     }
 
+    /// Scrapes the optional instance of the `selection` attribute.
+    pub fn optional_att(self, selection: &str, att: &str) -> Result<Option<String>, ScrapeError> {
+        self.optional(selection, |s| s.att(selection, att))
+    }
+
     /// Scrapes the optional instance of the `selection` text.
     pub fn optional_text(self, selection: &str) -> Result<Option<String>, ScrapeError> {
         self.optional(selection, |s| Ok(s.text()))
