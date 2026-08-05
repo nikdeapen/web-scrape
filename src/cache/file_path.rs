@@ -4,7 +4,6 @@ use address::HostRef;
 use enc::hex::HexEncoder;
 use enc::StringEncoder;
 use file_storage::{FilePath, FolderPath};
-use std::hash::{DefaultHasher, Hash, Hasher};
 use web_url::WebUrl;
 
 impl WebCache {
@@ -78,14 +77,22 @@ impl WebCache {
         name
     }
 
+    /// The FNV-1a 64-bit offset basis.
+    const FNV_OFFSET_BASIS: u64 = 0xCBF2_9CE4_8422_2325;
+
+    /// The FNV-1a 64-bit prime.
+    const FNV_PRIME: u64 = 0x0000_0100_0000_01B3;
+
     /// Hashes the `key` into two hex chars.
     ///
-    /// Note: Things will break if the [DefaultHasher] is updated. ¯\_(ツ)_/¯
+    /// The hash is FNV-1a, so the shard folder names are stable across platforms & Rust versions.
     fn hash(&self, key: &str) -> (char, char) {
-        let mut hasher: DefaultHasher = DefaultHasher::new();
-        key.hash(&mut hasher);
-        let hash: u8 = hasher.finish() as u8;
-        HexEncoder::LOWER.encode_chars(hash)
+        let mut hash: u64 = Self::FNV_OFFSET_BASIS;
+        for byte in key.bytes() {
+            hash ^= byte as u64;
+            hash = hash.wrapping_mul(Self::FNV_PRIME);
+        }
+        HexEncoder::LOWER.encode_chars(hash as u8)
     }
 }
 
@@ -99,15 +106,15 @@ mod tests {
         let test_cases: &[(&str, &str)] = &[
             (
                 "https://example.com/one",
-                "/cache/com.example/85/aHR0cHM6Ly9leGFtcGxlLmNvbS9vbmU.web-cache",
+                "/cache/com.example/68/aHR0cHM6Ly9leGFtcGxlLmNvbS9vbmU.web-cache",
             ),
             (
                 "https://example.com/two",
-                "/cache/com.example/41/aHR0cHM6Ly9leGFtcGxlLmNvbS90d28.web-cache",
+                "/cache/com.example/0e/aHR0cHM6Ly9leGFtcGxlLmNvbS90d28.web-cache",
             ),
             (
                 "https://127.0.0.1/three",
-                "/cache/127.0.0.1/3d/aHR0cHM6Ly8xMjcuMC4wLjEvdGhyZWU.web-cache",
+                "/cache/127.0.0.1/7c/aHR0cHM6Ly8xMjcuMC4wLjEvdGhyZWU.web-cache",
             ),
         ];
 

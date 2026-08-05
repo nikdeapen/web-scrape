@@ -23,7 +23,7 @@ pub enum Error {
     InvalidResponseStatus(StatusCode),
 
     /// The URL was invalid.
-    InvalidURL { url: String, error_message: String },
+    InvalidUrl { url: String, error_message: String },
 
     /// The http header name or value was invalid.
     InvalidHeader { name: String, error_message: String },
@@ -94,7 +94,7 @@ impl Display for Error {
             Self::InvalidResponseStatus(status) => {
                 write!(f, "invalid response status: {}", status)
             }
-            Self::InvalidURL { url, error_message } => {
+            Self::InvalidUrl { url, error_message } => {
                 write!(f, "invalid url '{}': {}", url, error_message)
             }
             Self::InvalidHeader {

@@ -17,4 +17,12 @@ impl WebSource {
         let scraper: WebScraper = WebScraper::from(document.root_element());
         Ok(scrape(scraper)?)
     }
+
+    /// Parses the `url` and scrapes the content with the `scrape` function.
+    pub fn scrape_str<F, T>(&self, url: &str, scrape: F) -> Result<T, Error>
+    where
+        F: Fn(WebScraper) -> Result<T, ScrapeError>,
+    {
+        self.scrape(&Self::parse_url(url)?, scrape)
+    }
 }

@@ -1,4 +1,4 @@
-use crate::scrape::ScrapeError::{ExpectedOneGotMultiple, ExpectedOneGotNone, MissingAttribute};
+use crate::scrape::ScrapeError::{ExpectedOneGotMultiple, ExpectedOneGotNone};
 use crate::scrape::{ScrapeError, WebScraper};
 use scraper::element_ref::Select;
 use scraper::Selector;
@@ -31,16 +31,7 @@ impl<'a> WebScraper<'a> {
 
     /// Scrapes the only instance of the `selection` attribute.
     pub fn only_att(self, selection: &str, att: &str) -> Result<String, ScrapeError> {
-        self.only(selection, |s| {
-            if let Some(value) = s.element().attr(att) {
-                Ok(value.to_string())
-            } else {
-                Err(MissingAttribute {
-                    selection: selection.to_string(),
-                    att: att.to_string(),
-                })
-            }
-        })
+        self.only(selection, |s| s.att(selection, att))
     }
 
     /// Scrapes the only instance of the `selection` text.

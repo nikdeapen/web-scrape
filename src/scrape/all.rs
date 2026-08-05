@@ -19,6 +19,11 @@ impl<'a> WebScraper<'a> {
         Ok(result)
     }
 
+    /// Scrapes all the instances of the `selection` attribute.
+    pub fn all_att(self, selection: &str, att: &str) -> Result<Vec<String>, ScrapeError> {
+        self.all(selection, |s| s.att(selection, att))
+    }
+
     /// Scrapes all the text from the `selection`.
     pub fn all_text(self, selection: &str) -> Result<Vec<String>, ScrapeError> {
         self.all(selection, |s| Ok(s.text()))

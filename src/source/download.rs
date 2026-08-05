@@ -1,6 +1,5 @@
 use crate::source::WebSource;
 use crate::Error;
-use bytes::Bytes;
 use http::StatusCode;
 use reqwest::blocking::{Request, Response};
 use reqwest::{Method, Url};
@@ -16,8 +15,8 @@ impl WebSource {
         let response: Response = self.client.execute(self.create_request(url)?)?;
         match response.status() {
             StatusCode::OK => {
-                let content: Bytes = response.bytes()?;
-                Ok(Some(content.to_vec()))
+                let content: Vec<u8> = response.bytes()?.to_vec();
+                Ok(Some(content))
             }
             StatusCode::NO_CONTENT => Ok(None),
             status => Err(Error::InvalidResponseStatus(status)),
@@ -27,7 +26,7 @@ impl WebSource {
     /// Creates the `GET` request for the `url`.
     fn create_request(&self, url: &WebUrl) -> Result<Request, Error> {
         if url.scheme().as_str() != "http" && url.scheme().as_str() != "https" {
-            return Err(Error::InvalidURL {
+            return Err(Error::InvalidUrl {
                 url: url.to_string(),
                 error_message: "the scheme must be 'http' or 'https'".to_string(),
             });
@@ -37,14 +36,12 @@ impl WebSource {
         url.set_fragment(None);
         let mut request: Request = Request::new(
             Method::GET,
-            Url::parse(url.as_str()).map_err(|e| Error::InvalidURL {
+            Url::parse(url.as_str()).map_err(|e| Error::InvalidUrl {
                 url: url.to_string(),
                 error_message: e.to_string(),
             })?,
         );
-        for (name, value) in &self.headers {
-            request.headers_mut().insert(name, value.clone());
-        }
+        *request.headers_mut() = self.headers.clone();
         Ok(request)
     }
 }

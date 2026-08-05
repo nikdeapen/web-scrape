@@ -1,5 +1,5 @@
 use crate::scrape::ScrapeError;
-use crate::scrape::ScrapeError::InvalidSelection;
+use crate::scrape::ScrapeError::{InvalidSelection, MissingAttribute};
 use scraper::{ElementRef, Selector};
 
 /// Responsible for scraping data from html elements.
@@ -42,5 +42,17 @@ impl<'a> WebScraper<'a> {
             selection: selection.to_string(),
             message: e.to_string(),
         })
+    }
+
+    /// Gets the `att` value of the element selected by the `selection`.
+    pub(super) fn att(self, selection: &str, att: &str) -> Result<String, ScrapeError> {
+        if let Some(value) = self.element.attr(att) {
+            Ok(value.to_string())
+        } else {
+            Err(MissingAttribute {
+                selection: selection.to_string(),
+                att: att.to_string(),
+            })
+        }
     }
 }

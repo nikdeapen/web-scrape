@@ -15,7 +15,12 @@ impl WebCache {
     }
 
     /// Overwrites the cached `data` for the `url` in the `root` folder.
-    fn write_root(&self, url: &WebUrl, data: &[u8], root: &FolderPath) -> Result<(), Error> {
+    pub(super) fn write_root(
+        &self,
+        url: &WebUrl,
+        data: &[u8],
+        root: &FolderPath,
+    ) -> Result<(), Error> {
         let file: FilePath = self.file_path(url, root)?;
         file.delete()?;
         file.write_data_if_not_exists(data)?;
