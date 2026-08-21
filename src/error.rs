@@ -6,6 +6,7 @@ use std::string::FromUtf8Error;
 
 /// An error scraping data from the web.
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum Error {
     /// An uncategorized error.
     Other(Report),
