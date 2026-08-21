@@ -4,7 +4,7 @@ This library aids in scraping data from the web.
 
 ## Features & Dependencies
 
-    web-scrape = "0.11.0-rc.4"
+    web-scrape = "0.11.0"
 
 ### Features
 
