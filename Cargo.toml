@@ -1,6 +1,6 @@
 [package]
 name = "web-scrape"
-version = "0.11.0"
+version = "0.11.1"
 description = "This library aids in scraping data from the web."
 readme = "README.md"
 repository = "https://github.com/nikdeapen/web-scrape"
@@ -20,7 +20,7 @@ file-storage = "0.9.0"
 web-url = "0.11.0"
 
 http = "1.5.0"
-reqwest = { version = "0.13.4", features = ["blocking"] }
+reqwest = { version = "0.13.4", features = ["blocking", "gzip"] }
 scraper = "0.27.0"
 serde = { version = "1.0.229", features = ["derive"], optional = true }
 serde_json = { version = "1.0.151", optional = true }
