@@ -4,7 +4,7 @@ This library aids in scraping data from the web.
 
 ## Features & Dependencies
 
-    web-scrape = "0.11.0"
+    web-scrape = "0.11.1"
 
 ### Features
 
@@ -18,7 +18,7 @@ This library aids in scraping data from the web.
     file-storage    # for web-caching
     http            # for header & status representation
     web-url         # for url representation
-    reqwest         # for data sourcing
+    reqwest         # for data sourcing, with gzip responses
     scraper         # for scraping
     serde           # for json deserialization        (feature: json)
     serde_json      # for json deserialization        (feature: json)
