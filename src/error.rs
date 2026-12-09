@@ -24,21 +24,39 @@ pub enum Error {
     InvalidResponseStatus(StatusCode),
 
     /// The URL was invalid.
-    InvalidUrl { url: String, error_message: String },
+    InvalidUrl {
+        /// The invalid URL.
+        url: String,
+
+        /// The reason the URL was invalid.
+        error_message: String,
+    },
 
     /// The http header name or value was invalid.
-    InvalidHeader { name: String, error_message: String },
+    InvalidHeader {
+        /// The name of the invalid header.
+        name: String,
+
+        /// The reason the header was invalid.
+        error_message: String,
+    },
 
     /// The cache file extension was invalid.
     InvalidExtension {
+        /// The invalid extension.
         extension: String,
+
+        /// The reason the extension was invalid.
         error_message: String,
     },
 
     /// The json data from the URL was invalid.
     #[cfg(feature = "json")]
     InvalidJson {
+        /// The URL of the json data.
         url: String,
+
+        /// The json deserialization error.
         error: serde_json::Error,
     },
 

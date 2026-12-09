@@ -4,19 +4,40 @@ use std::fmt::{Display, Formatter};
 #[derive(Clone, Debug)]
 pub enum ScrapeError {
     /// An invalid selection.
-    InvalidSelection { selection: String, message: String },
+    InvalidSelection {
+        /// The invalid selection.
+        selection: String,
+
+        /// The reason the selection was invalid.
+        message: String,
+    },
 
     /// Expected a single value but got multiple.
-    ExpectedOneGotMultiple { selection: String },
+    ExpectedOneGotMultiple {
+        /// The selection with multiple matches.
+        selection: String,
+    },
 
     /// Expected a single value but got none.
-    ExpectedOneGotNone { selection: String },
+    ExpectedOneGotNone {
+        /// The selection with no matches.
+        selection: String,
+    },
 
     /// Expected a single value or no values but got multiple.
-    ExpectedOptionalGotMultiple { selection: String },
+    ExpectedOptionalGotMultiple {
+        /// The selection with multiple matches.
+        selection: String,
+    },
 
     /// The selected element did not have the expected attribute.
-    MissingAttribute { selection: String, att: String },
+    MissingAttribute {
+        /// The selection of the element.
+        selection: String,
+
+        /// The name of the missing attribute.
+        att: String,
+    },
 
     /// An uncategorized error.
     Other(String),

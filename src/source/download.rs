@@ -1,5 +1,5 @@
-use crate::source::WebSource;
 use crate::Error;
+use crate::source::WebSource;
 use http::StatusCode;
 use reqwest::blocking::{Request, Response};
 use reqwest::{Method, Url};

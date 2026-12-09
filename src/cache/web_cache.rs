@@ -26,6 +26,7 @@ impl WebCache {
     /// The `local` cache is read first.
     /// The `remote` cache is only read if the item was not found in the `local` cache.
     /// A `remote` cache hit is written back to the `local` cache.
+    #[must_use]
     pub fn new(local: Option<FolderPath>, remote: Option<FolderPath>) -> Self {
         Self {
             local,
@@ -46,6 +47,7 @@ impl WebCache {
     //! Caches
 
     /// Gets the local cache folder.
+    #[must_use]
     pub fn local(&self) -> Option<&FolderPath> {
         self.local.as_ref()
     }
@@ -68,6 +70,7 @@ impl WebCache {
     }
 
     /// Gets the remote cache folder.
+    #[must_use]
     pub fn remote(&self) -> Option<&FolderPath> {
         self.remote.as_ref()
     }
@@ -103,6 +106,7 @@ impl WebCache {
     //! Encoder
 
     /// Gets the base-64 encoder.
+    #[must_use]
     pub fn encoder(&self) -> &Base64Encoder {
         &self.encoder
     }
@@ -113,6 +117,7 @@ impl WebCache {
     }
 
     /// Sets the base-64 `encoder`.
+    #[must_use]
     pub fn with_encoder(mut self, encoder: Base64Encoder) -> Self {
         self.set_encoder(encoder);
         self
@@ -123,6 +128,7 @@ impl WebCache {
     //! Extension
 
     /// Gets the cache file extension. (without the leading '.')
+    #[must_use]
     pub fn extension(&self) -> &str {
         self.extension.as_str()
     }

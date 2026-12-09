@@ -1,8 +1,8 @@
-use crate::cache::WebCache;
 use crate::Error;
+use crate::cache::WebCache;
 use address::HostRef;
-use enc::hex::HexEncoder;
 use enc::StringEncoder;
+use enc::hex::HexEncoder;
 use file_storage::{FilePath, FolderPath};
 use web_url::WebUrl;
 
