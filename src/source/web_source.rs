@@ -1,5 +1,5 @@
-use crate::cache::WebCache;
 use crate::Error;
+use crate::cache::WebCache;
 use file_storage::FolderPath;
 use http::header::{HeaderMap, HeaderName, HeaderValue};
 use http::header::{InvalidHeaderName, InvalidHeaderValue};
@@ -17,6 +17,7 @@ impl WebSource {
     //! Headers
 
     /// Gets the headers sent with each request.
+    #[must_use]
     pub fn headers(&self) -> &HeaderMap {
         &self.headers
     }
@@ -67,6 +68,7 @@ impl WebSource {
     //! Cache
 
     /// Gets the web cache.
+    #[must_use]
     pub fn cache(&self) -> &WebCache {
         &self.cache
     }
@@ -77,6 +79,7 @@ impl WebSource {
     }
 
     /// Sets the web `cache`.
+    #[must_use]
     pub fn with_cache(mut self, cache: WebCache) -> Self {
         self.set_cache(cache);
         self
@@ -87,6 +90,7 @@ impl WebSource {
     //! Local Cache
 
     /// Gets the local cache folder.
+    #[must_use]
     pub fn local_cache(&self) -> Option<&FolderPath> {
         self.cache.local()
     }
@@ -113,6 +117,7 @@ impl WebSource {
     //! Remote Cache
 
     /// Gets the remote cache folder.
+    #[must_use]
     pub fn remote_cache(&self) -> Option<&FolderPath> {
         self.cache.remote()
     }

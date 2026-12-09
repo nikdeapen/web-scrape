@@ -1,6 +1,6 @@
-use crate::cache::WebCache;
 use crate::Error;
 use crate::Error::Storage;
+use crate::cache::WebCache;
 use address::HostRef;
 use file_storage::FolderPath;
 

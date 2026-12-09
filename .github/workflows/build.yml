@@ -1,25 +1,131 @@
+name: Build
 on:
   pull_request:
     branches: [ "master" ]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 env:
   CARGO_TERM_COLOR: always
 jobs:
-  build:
-    name: Build
+  fmt:
+    name: Format
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Git Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
-          components: rustfmt, clippy
-      - name: Build
-        run: cargo build --all-features --verbose
-      - name: Test
-        run: cargo test --all-features --verbose
+          components: rustfmt
       - name: Format
         run: cargo fmt --all -- --check
-      - name: Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+  test:
+    name: Test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: default, features: "" }
+          - { name: all, features: "--all-features" }
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v7
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: test-${{ matrix.name }}
+      - name: Test
+        run: cargo test --locked --verbose ${{ matrix.features }}
+      - name: Lint
+        run: cargo clippy --locked --all-targets ${{ matrix.features }} -- -D warnings
+      - name: Docs
+        run: cargo doc --locked ${{ matrix.features }} --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+  msrv:
+    name: MSRV
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v7
+      - name: Read MSRV
+        id: msrv
+        run: echo "version=$(grep '^rust-version' Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.msrv.outputs.version }}
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: msrv
+      - name: Check
+        run: cargo check --locked --all-features
+  minimal_versions:
+    name: Minimal Versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v7
+      - name: Install Nightly Rust
+        uses: dtolnay/rust-toolchain@nightly
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Resolve
+        run: cargo +nightly update -Z direct-minimal-versions
+      - name: Test
+        run: cargo test --locked --all-features
+  latest_versions:
+    name: Latest Versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v7
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Resolve
+        run: cargo update
+      - name: Test
+        run: cargo test --locked --all-features
+  docs_rs:
+    name: Docs.rs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v7
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@nightly
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: docs_rs
+      - name: Docs
+        run: cargo doc --locked --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: --cfg docsrs -D warnings
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [ fmt, test, msrv, minimal_versions, latest_versions ]
+    if: always()
+    steps:
+      - name: Check Results
+        run: jq -e 'all(.[]; .result == "success")' <<< "$NEEDS"
+        env:
+          NEEDS: ${{ toJSON(needs) }}

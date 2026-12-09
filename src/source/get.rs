@@ -1,5 +1,5 @@
-use crate::source::WebSource;
 use crate::Error;
+use crate::source::WebSource;
 use web_url::WebUrl;
 
 impl WebSource {

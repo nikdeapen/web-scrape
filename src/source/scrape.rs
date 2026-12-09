@@ -1,6 +1,6 @@
+use crate::Error;
 use crate::scrape::{ScrapeError, WebScraper};
 use crate::source::WebSource;
-use crate::Error;
 use scraper::Html;
 use web_url::WebUrl;
 

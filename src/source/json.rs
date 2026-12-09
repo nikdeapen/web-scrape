@@ -1,5 +1,5 @@
-use crate::source::WebSource;
 use crate::Error;
+use crate::source::WebSource;
 use serde::de::DeserializeOwned;
 use web_url::WebUrl;
 

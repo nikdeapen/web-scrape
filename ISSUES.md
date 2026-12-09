@@ -1,5 +1,7 @@
 # Issues
 
+This document lists the issues with code that already exists.
+
 ## Cache
 
 - Cache writes are not atomic; a crash mid-write leaves a truncated file that later reads as a valid hit.

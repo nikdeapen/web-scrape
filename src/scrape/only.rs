@@ -1,7 +1,7 @@
 use crate::scrape::ScrapeError::{ExpectedOneGotMultiple, ExpectedOneGotNone};
 use crate::scrape::{ScrapeError, WebScraper};
-use scraper::element_ref::Select;
 use scraper::Selector;
+use scraper::element_ref::Select;
 
 impl<'a> WebScraper<'a> {
     //! Only

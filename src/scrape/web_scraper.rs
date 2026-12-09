@@ -18,16 +18,19 @@ impl<'a> WebScraper<'a> {
     //! Properties
 
     /// Gets the element.
+    #[must_use]
     pub fn element(self) -> ElementRef<'a> {
         self.element
     }
 
     /// Gets the text of the element.
+    #[must_use]
     pub fn text(self) -> String {
         self.element.text().collect()
     }
 
     /// Gets the html of the element.
+    #[must_use]
     pub fn html(self) -> String {
         self.element.html()
     }
