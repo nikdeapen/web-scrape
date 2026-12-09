@@ -26,14 +26,14 @@ must_use_candidate = "warn"
 json = ["dep:serde", "dep:serde_json"]
 
 [dependencies]
-address = "0.20.0"
-clerr = "0.11.0"
-enc = { version = "0.20.0", features = ["base-64", "hex"] }
-file-storage = "0.9.0"
-web-url = "0.11.0"
+address = "0.29.0"
+clerr = "0.12.0"
+enc = { version = "0.22.0", features = ["base-64", "hex"] }
+file-storage = "0.10.0"
+web-url = "0.13.0"
 
 http = "1.5.0"
 reqwest = { version = "0.13.4", features = ["blocking", "gzip"] }
-scraper = "0.27.0"
+scraper = "0.29.0"
 serde = { version = "1.0.229", features = ["derive"], optional = true }
 serde_json = { version = "1.0.151", optional = true }
