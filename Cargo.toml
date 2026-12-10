@@ -38,3 +38,6 @@ scraper = { version = "0.29.0", default-features = false, features = ["errors"] 
 serde = { version = "1.0.230", features = ["derive"], optional = true }
 serde_json = { version = "1.0.157", optional = true }
 sha2 = "0.11.3"
+
+[dev-dependencies]
+tiny_http = "0.12.0"
