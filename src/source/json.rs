@@ -7,6 +7,10 @@ impl WebSource {
     //! Json
 
     /// Gets the json content from the `url` and deserializes the value.
+    ///
+    /// # Errors
+    /// - [Error::InvalidJson] if the content is not the json of a `T`.
+    /// - The errors of [Self::get].
     pub fn get_json<T>(&self, url: &WebUrl) -> Result<T, Error>
     where
         T: DeserializeOwned,
@@ -19,6 +23,10 @@ impl WebSource {
     }
 
     /// Parses the `url`, gets the json content and deserializes the value.
+    ///
+    /// # Errors
+    /// - [Error::InvalidUrl] if the `url` is not valid.
+    /// - The errors of [Self::get_json].
     pub fn get_json_str<T>(&self, url: &str) -> Result<T, Error>
     where
         T: DeserializeOwned,

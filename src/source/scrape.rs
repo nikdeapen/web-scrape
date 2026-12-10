@@ -8,9 +8,13 @@ impl WebSource {
     //! Scrape
 
     /// Scrapes the content from the `url` with the `scrape` function.
+    ///
+    /// # Errors
+    /// - [Error::Scrape] if the `scrape` fn fails.
+    /// - The errors of [Self::get].
     pub fn scrape<F, T>(&self, url: &WebUrl, scrape: F) -> Result<T, Error>
     where
-        F: Fn(WebScraper) -> Result<T, ScrapeError>,
+        F: FnOnce(WebScraper) -> Result<T, ScrapeError>,
     {
         let content: String = self.get(url)?;
         let document: Html = Html::parse_document(content.as_str());
@@ -19,9 +23,13 @@ impl WebSource {
     }
 
     /// Parses the `url` and scrapes the content with the `scrape` function.
+    ///
+    /// # Errors
+    /// - [Error::InvalidUrl] if the `url` is not valid.
+    /// - The errors of [Self::scrape].
     pub fn scrape_str<F, T>(&self, url: &str, scrape: F) -> Result<T, Error>
     where
-        F: Fn(WebScraper) -> Result<T, ScrapeError>,
+        F: FnOnce(WebScraper) -> Result<T, ScrapeError>,
     {
         self.scrape(&self.parse_url(url)?, scrape)
     }

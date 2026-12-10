@@ -12,6 +12,9 @@ impl WebCache {
     /// - The `local` cache is read first, then the `remote` cache.
     /// - A `remote` hit is written back to the `local` cache.
     /// - A failed write-back is ignored, since the data was read.
+    ///
+    /// # Errors
+    /// - [Error::Storage] if a root folder cannot be read.
     pub fn read(&self, url: &WebUrl) -> Result<Option<Vec<u8>>, Error> {
         if let Some(local) = &self.local
             && let Some(data) = self.read_root(url, local)?
