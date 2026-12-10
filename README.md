@@ -27,6 +27,7 @@ reqwest         # for data sourcing, with gzip responses
 scraper         # for scraping
 serde           # for json deserialization        (feature: json)
 serde_json      # for json deserialization        (feature: json)
+sha2            # for web-cache file-name hashing
 ```
 
 The dependencies exposed by the public API are re-exported, so clients do not need to declare them

@@ -20,14 +20,16 @@ impl WebSource {
 
     /// Gets the data content from the `url`.
     ///
-    /// A `204` response yields no data and is not cached.
+    /// # Note
+    /// - A `204` response yields no data & is not cached.
+    /// - A failed cache write is ignored, since the data was downloaded.
     pub fn get_data(&self, url: &WebUrl) -> Result<Vec<u8>, Error> {
         if let Some(cached) = self.cache.read(url)? {
             return Ok(cached);
         }
         match self.download(url)? {
             Some(data) => {
-                self.cache.write(url, data.as_slice())?;
+                let _ = self.cache.write(url, data.as_slice());
                 Ok(data)
             }
             None => Ok(Vec::default()),

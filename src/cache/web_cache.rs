@@ -1,5 +1,4 @@
 use crate::Error;
-use enc::base_64::Base64Encoder;
 use file_storage::FolderPath;
 
 /// Responsible for caching data from the web.
@@ -7,7 +6,6 @@ use file_storage::FolderPath;
 pub struct WebCache {
     pub(super) local: Option<FolderPath>,
     pub(super) remote: Option<FolderPath>,
-    pub(super) encoder: Base64Encoder,
     pub(super) extension: String,
 }
 
@@ -31,7 +29,6 @@ impl WebCache {
         Self {
             local,
             remote,
-            encoder: Base64Encoder::url_safe_encoder(),
             extension: Self::DEFAULT_FILE_EXTENSION.to_string(),
         }
     }
@@ -99,28 +96,6 @@ impl WebCache {
     /// Gets the configured cache root folders in read order. (`local` first, then `remote`)
     pub(super) fn roots(&self) -> impl Iterator<Item = &FolderPath> {
         self.local.iter().chain(self.remote.iter())
-    }
-}
-
-impl WebCache {
-    //! Encoder
-
-    /// Gets the base-64 encoder.
-    #[must_use]
-    pub fn encoder(&self) -> &Base64Encoder {
-        &self.encoder
-    }
-
-    /// Sets the base-64 `encoder`.
-    pub fn set_encoder(&mut self, encoder: Base64Encoder) {
-        self.encoder = encoder;
-    }
-
-    /// Sets the base-64 `encoder`.
-    #[must_use]
-    pub fn with_encoder(mut self, encoder: Base64Encoder) -> Self {
-        self.set_encoder(encoder);
-        self
     }
 }
 
