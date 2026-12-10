@@ -45,8 +45,8 @@ impl WebCache {
     /// (`:` -> `_` so ipv6 addresses make valid folder names on all platforms)
     fn reverse_host(&self, host: HostRef) -> String {
         match host {
-            HostRef::Address(address) => address.to_string().replace(':', "_"),
-            HostRef::Name(name) => name
+            HostRef::IPAddress(address) => address.to_string().replace(':', "_"),
+            HostRef::Domain(domain) => domain
                 .name()
                 .split('.')
                 .rev()
@@ -115,6 +115,10 @@ mod tests {
             (
                 "https://127.0.0.1/three",
                 "/cache/127.0.0.1/7c/aHR0cHM6Ly8xMjcuMC4wLjEvdGhyZWU.web-cache",
+            ),
+            (
+                "https://[::1]/four",
+                "/cache/__1/36/aHR0cHM6Ly9bOjoxXS9mb3Vy.web-cache",
             ),
         ];
 
