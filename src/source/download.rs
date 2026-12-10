@@ -2,8 +2,7 @@ use crate::Error;
 use crate::source::WebSource;
 use http::StatusCode;
 use reqwest::blocking::{Request, Response};
-use reqwest::{Method, Url};
-use web_url::WebUrl;
+use web_url::{Scheme, WebUrl};
 
 impl WebSource {
     //! Download
@@ -12,36 +11,60 @@ impl WebSource {
     ///
     /// Returns `Ok(None)` if the response had no content. (`204`)
     pub(super) fn download(&self, url: &WebUrl) -> Result<Option<Vec<u8>>, Error> {
-        let response: Response = self.client.execute(self.create_request(url)?)?;
+        let response: Response = self.client()?.execute(self.create_request(url)?)?;
         match response.status() {
             StatusCode::OK => {
                 let content: Vec<u8> = response.bytes()?.to_vec();
                 Ok(Some(content))
             }
             StatusCode::NO_CONTENT => Ok(None),
-            status => Err(Error::InvalidResponseStatus(status)),
+            status => Err(Error::InvalidResponseStatus {
+                url: url.clone(),
+                status,
+            }),
         }
     }
 
-    /// Creates the `GET` request for the `url`.
+    /// Creates the `GET` request for the `url`, without its fragment.
     fn create_request(&self, url: &WebUrl) -> Result<Request, Error> {
-        if url.scheme().as_str() != "http" && url.scheme().as_str() != "https" {
-            return Err(Error::InvalidUrl {
-                url: url.to_string(),
-                error_message: "the scheme must be 'http' or 'https'".to_string(),
-            });
+        if url.scheme() != Scheme::HTTP && url.scheme() != Scheme::HTTPS {
+            return Err(Error::UnsupportedScheme(url.clone()));
         }
-        // clone to strip the fragment without modifying the caller's url
         let mut url: WebUrl = url.clone();
         url.set_fragment(None);
-        let mut request: Request = Request::new(
-            Method::GET,
-            Url::parse(url.as_str()).map_err(|e| Error::InvalidUrl {
-                url: url.to_string(),
-                error_message: e.to_string(),
-            })?,
-        );
-        *request.headers_mut() = self.headers.clone();
+        let request: Request = self
+            .client()?
+            .get(url.as_str())
+            .headers(self.headers.clone())
+            .build()?;
         Ok(request)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn create_request() {
+        let test_cases: &[(&str, Option<&str>)] = &[
+            ("https://example.com/a", Some("https://example.com/a")),
+            ("http://example.com/a?b#c", Some("http://example.com/a?b")),
+            ("ftp://example.com/a", None),
+        ];
+
+        let source: WebSource = WebSource::default().with_header("x-a", "1").unwrap();
+        for (url, expected) in test_cases {
+            let web_url: WebUrl = url.parse().unwrap();
+            let result: Result<Request, Error> = source.create_request(&web_url);
+            match (result, expected) {
+                (Ok(request), Some(expected)) => {
+                    assert_eq!(request.url().as_str(), *expected, "url={url}");
+                    assert_eq!(request.headers()["x-a"], "1", "url={url}");
+                }
+                (Err(Error::UnsupportedScheme(_)), None) => {}
+                (result, _) => panic!("url={url} result={result:?}"),
+            }
+        }
     }
 }

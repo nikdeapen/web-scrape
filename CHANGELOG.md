@@ -13,6 +13,17 @@
     - `web-url` from 0.11 to 0.14.
 - Removed `WebCache::encoder`, `set_encoder`, & `with_encoder`, since a file name is now a hash.
 - Removed `Error::Encoding` & the `enc` re-export, since `enc` is no longer part of the public API.
+- Changed `Error::InvalidUrl` to hold the `ValueError<String>` of `web-url`:
+    - Its `Display` output has no URL & its `Debug` output has no user info.
+    - So a rejected `https://user:secret@example.com/` no longer shows its credentials.
+- Added `Error::UnsupportedScheme` for a URL whose scheme is not `http` or `https`, which was an
+  `InvalidUrl` error.
+- Changed `Error::InvalidHeader` to hold the `http::Error`, rather than its message.
+- Changed `Error::InvalidExtension` to hold only the extension, rather than a message.
+- Changed `Error::InvalidResponseStatus` to hold the URL of the request & the status.
+- Changed the URL of `Error::InvalidJson` from a `String` to a `WebUrl`.
+- Made `WebSource::parse_url` private, since it does not use the source.
+- Added `#[non_exhaustive]` to `ScrapeError`, so a new variant is not a breaking change.
 
 ### Breaking Changes: Parsing
 
@@ -38,8 +49,17 @@
   data was downloaded.
 - Changed `WebCache::read` to ignore a failed write-back of a remote hit, since the data was read.
 
+### Added
+
+- Added `WebSource::set_client` & `with_client`, for the timeouts, proxies, & redirect policy of
+  the downloads.
+
 ### Other Changes
 
+- Fixed `WebSource::default` panicking when the TLS backend fails. The default client is built at
+  the first download & a failure is an `Error::Source`.
+- Marked the `Authorization`, `Proxy-Authorization`, & `Cookie` header values as sensitive in
+  `WebSource::set_header`, so the `Debug` output of a source does not show them.
 - Turned on the `gzip` feature of `reqwest`, so gzip responses are decompressed.
 - Raised the `enc` dependency from 0.20 to 0.22 & turned off its default features.
 - Raised the minimum versions of `http`, `reqwest`, `serde`, & `serde_json` to their latest.

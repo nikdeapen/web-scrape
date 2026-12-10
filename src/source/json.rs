@@ -13,7 +13,7 @@ impl WebSource {
     {
         let content: String = self.get(url)?;
         serde_json::from_str(content.as_str()).map_err(|error| Error::InvalidJson {
-            url: url.to_string(),
+            url: url.clone(),
             error,
         })
     }
@@ -23,6 +23,6 @@ impl WebSource {
     where
         T: DeserializeOwned,
     {
-        self.get_json(&Self::parse_url(url)?)
+        self.get_json(&self.parse_url(url)?)
     }
 }

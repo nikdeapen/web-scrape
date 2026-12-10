@@ -23,6 +23,6 @@ impl WebSource {
     where
         F: Fn(WebScraper) -> Result<T, ScrapeError>,
     {
-        self.scrape(&Self::parse_url(url)?, scrape)
+        self.scrape(&self.parse_url(url)?, scrape)
     }
 }

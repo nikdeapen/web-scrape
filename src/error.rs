@@ -3,10 +3,11 @@ use clerr::Report;
 use http::StatusCode;
 use std::fmt::{Display, Formatter};
 use std::string::FromUtf8Error;
+use web_url::{ValueError, WebUrl};
 
 /// An error scraping data from the web.
-#[derive(Debug)]
 #[non_exhaustive]
+#[derive(Debug)]
 pub enum Error {
     /// An uncategorized error.
     Other(Report),
@@ -17,41 +18,42 @@ pub enum Error {
     /// The web data was not properly UTF-8 encoded.
     InvalidString(FromUtf8Error),
 
-    /// The response status code was invalid.
-    InvalidResponseStatus(StatusCode),
+    /// The response status code was not `200` or `204`.
+    InvalidResponseStatus {
+        /// The URL of the request.
+        url: WebUrl,
+
+        /// The status code of the response.
+        status: StatusCode,
+    },
 
     /// The URL was invalid.
-    InvalidUrl {
-        /// The invalid URL.
-        url: String,
+    ///
+    /// # Note
+    /// - The `Display` output has no URL & the `Debug` output has no user info.
+    /// - So the error never shows the credentials of a URL with user info.
+    InvalidUrl(ValueError<String>),
 
-        /// The reason the URL was invalid.
-        error_message: String,
-    },
+    /// The URL scheme was not `http` or `https`.
+    UnsupportedScheme(WebUrl),
 
     /// The http header name or value was invalid.
     InvalidHeader {
         /// The name of the invalid header.
         name: String,
 
-        /// The reason the header was invalid.
-        error_message: String,
+        /// The http error.
+        error: http::Error,
     },
 
-    /// The cache file extension was invalid.
-    InvalidExtension {
-        /// The invalid extension.
-        extension: String,
-
-        /// The reason the extension was invalid.
-        error_message: String,
-    },
+    /// The cache file extension was empty, started with a '.', or contained a path separator.
+    InvalidExtension(String),
 
     /// The json data from the URL was invalid.
     #[cfg(feature = "json")]
     InvalidJson {
         /// The URL of the json data.
-        url: String,
+        url: WebUrl,
 
         /// The json deserialization error.
         error: serde_json::Error,
@@ -100,23 +102,22 @@ impl Display for Error {
             Self::Other(report) => write!(f, "{}", report),
             Self::Storage(error) => write!(f, "storage error: {}", error),
             Self::InvalidString(error) => write!(f, "invalid utf-8 string: {}", error),
-            Self::InvalidResponseStatus(status) => {
-                write!(f, "invalid response status: {}", status)
+            Self::InvalidResponseStatus { url, status } => {
+                write!(f, "invalid response status {} from '{}'", status, url)
             }
-            Self::InvalidUrl { url, error_message } => {
-                write!(f, "invalid url '{}': {}", url, error_message)
+            Self::InvalidUrl(error) => write!(f, "invalid url: {}", error),
+            Self::UnsupportedScheme(url) => {
+                write!(
+                    f,
+                    "unsupported url scheme, not 'http' or 'https': '{}'",
+                    url
+                )
             }
-            Self::InvalidHeader {
-                name,
-                error_message,
-            } => {
-                write!(f, "invalid header '{}': {}", name, error_message)
+            Self::InvalidHeader { name, error } => {
+                write!(f, "invalid header '{}': {}", name, error)
             }
-            Self::InvalidExtension {
-                extension,
-                error_message,
-            } => {
-                write!(f, "invalid extension '{}': {}", extension, error_message)
+            Self::InvalidExtension(extension) => {
+                write!(f, "invalid cache file extension: '{}'", extension)
             }
             #[cfg(feature = "json")]
             Self::InvalidJson { url, error } => {
@@ -134,11 +135,14 @@ impl std::error::Error for Error {
             Self::Other(report) => Some(report),
             Self::Storage(error) => Some(error),
             Self::InvalidString(error) => Some(error),
+            Self::InvalidUrl(error) => Some(error),
+            Self::InvalidHeader { error, .. } => Some(error),
             #[cfg(feature = "json")]
             Self::InvalidJson { error, .. } => Some(error),
             Self::Source(error) => Some(error),
             Self::Scrape(error) => Some(error),
-            _ => None,
+            Self::InvalidResponseStatus { .. } | Self::UnsupportedScheme(_) => None,
+            Self::InvalidExtension(_) => None,
         }
     }
 }

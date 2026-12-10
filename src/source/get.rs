@@ -15,7 +15,7 @@ impl WebSource {
 
     /// Parses the `url` and gets the text content.
     pub fn get_str(&self, url: &str) -> Result<String, Error> {
-        self.get(&Self::parse_url(url)?)
+        self.get(&self.parse_url(url)?)
     }
 
     /// Gets the data content from the `url`.
@@ -38,6 +38,6 @@ impl WebSource {
 
     /// Parses the `url` and gets the data content.
     pub fn get_data_str(&self, url: &str) -> Result<Vec<u8>, Error> {
-        self.get_data(&Self::parse_url(url)?)
+        self.get_data(&self.parse_url(url)?)
     }
 }
