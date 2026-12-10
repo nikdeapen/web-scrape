@@ -8,6 +8,9 @@ impl WebCache {
     //! Purge
 
     /// Purges the data from the `host` in every configured root folder.
+    ///
+    /// # Errors
+    /// - [Error::Storage] if the files of the `host` cannot be deleted from a root folder.
     pub fn purge(&self, host: HostRef) -> Result<(), Error> {
         for root in self.roots() {
             self.purge_root(root, host)?;

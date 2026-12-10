@@ -56,6 +56,9 @@
 
 ### Other Changes
 
+- Loosened the `Fn` bounds of the scrape fns to `FnOnce` & `FnMut`, which accept more closures.
+- Turned off the `main` feature of `scraper`, which builds the `getopts` dep of its binary.
+- Added the `# Errors` sections to the docs of the fallible fns.
 - Fixed `WebSource::default` panicking when the TLS backend fails. The default client is built at
   the first download & a failure is an `Error::Source`.
 - Marked the `Authorization`, `Proxy-Authorization`, & `Cookie` header values as sensitive in

@@ -7,6 +7,9 @@ impl WebCache {
     //! Write
 
     /// Overwrites the cached `data` for the `url` in every configured root folder.
+    ///
+    /// # Errors
+    /// - [Error::Storage] if the `data` cannot be written to a root folder.
     pub fn write(&self, url: &WebUrl, data: &[u8]) -> Result<(), Error> {
         for root in self.roots() {
             self.write_root(url, data, root)?;

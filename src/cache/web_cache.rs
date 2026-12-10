@@ -109,6 +109,10 @@ impl WebCache {
     }
 
     /// Sets the cache file `extension`. (without the leading '.')
+    ///
+    /// # Errors
+    /// - [Error::InvalidExtension] if the `extension` is empty or starts with a '.'.
+    /// - [Error::InvalidExtension] if the `extension` has a path separator.
     pub fn set_extension<S>(&mut self, extension: S) -> Result<(), Error>
     where
         S: Into<String>,
@@ -122,6 +126,10 @@ impl WebCache {
     }
 
     /// Sets the cache file `extension`. (without the leading '.')
+    ///
+    /// # Errors
+    /// - [Error::InvalidExtension] if the `extension` is empty or starts with a '.'.
+    /// - [Error::InvalidExtension] if the `extension` has a path separator.
     pub fn with_extension<S>(mut self, extension: S) -> Result<Self, Error>
     where
         S: Into<String>,

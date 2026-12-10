@@ -65,6 +65,9 @@ impl WebSource {
     /// # Note
     /// - The `Authorization`, `Proxy-Authorization`, & `Cookie` values are marked as sensitive.
     /// - So the `Debug` output of the source does not show them.
+    ///
+    /// # Errors
+    /// - [Error::InvalidHeader] if the `name` or `value` is not valid.
     pub fn set_header(&mut self, name: &str, value: &str) -> Result<(), Error> {
         let header_name: HeaderName =
             HeaderName::try_from(name).map_err(|error| self.header_error(name, error))?;
@@ -76,6 +79,9 @@ impl WebSource {
     }
 
     /// Sets the header with the `name` and `value`.
+    ///
+    /// # Errors
+    /// - [Error::InvalidHeader] if the `name` or `value` is not valid.
     pub fn with_header(mut self, name: &str, value: &str) -> Result<Self, Error> {
         self.set_header(name, value)?;
         Ok(self)
@@ -97,12 +103,18 @@ impl WebSource {
         }
     }
 
-    /// Sets the 'User Agent' header `value`.
+    /// Sets the 'User-Agent' header to the `user_agent`.
+    ///
+    /// # Errors
+    /// - [Error::InvalidHeader] if the `user_agent` is not a valid header value.
     pub fn set_user_agent(&mut self, user_agent: &str) -> Result<(), Error> {
         self.set_header("user-agent", user_agent)
     }
 
-    /// Sets the 'User Agent' header `value`.
+    /// Sets the 'User-Agent' header to the `user_agent`.
+    ///
+    /// # Errors
+    /// - [Error::InvalidHeader] if the `user_agent` is not a valid header value.
     pub fn with_user_agent(mut self, user_agent: &str) -> Result<Self, Error> {
         self.set_user_agent(user_agent)?;
         Ok(self)
