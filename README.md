@@ -11,7 +11,7 @@ This library aids in scraping data from the web. It downloads pages through a lo
 ## Usage
 
 ```toml
-web-scrape = "0.11.1"
+web-scrape = "0.12.0"
 ```
 
 ## Example
@@ -59,7 +59,7 @@ The following optional feature adds dependencies:
   `serde_json`. The `serde` & `serde_json` crates are re-exported too.
 
 ```toml
-web-scrape = { version = "0.11.1", features = ["json"] }
+web-scrape = { version = "0.12.0", features = ["json"] }
 ```
 
 ## Rust Version
