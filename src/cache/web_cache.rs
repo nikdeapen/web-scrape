@@ -114,20 +114,8 @@ impl WebCache {
         S: Into<String>,
     {
         let extension: String = extension.into();
-        let error_message: Option<&str> = if extension.is_empty() {
-            Some("the extension cannot be empty")
-        } else if extension.starts_with('.') {
-            Some("the extension cannot start with a '.'")
-        } else if extension.contains('/') || extension.contains('\\') {
-            Some("the extension cannot contain a path separator")
-        } else {
-            None
-        };
-        if let Some(error_message) = error_message {
-            return Err(Error::InvalidExtension {
-                extension,
-                error_message: error_message.to_string(),
-            });
+        if extension.is_empty() || extension.starts_with('.') || extension.contains(['/', '\\']) {
+            return Err(Error::InvalidExtension(extension));
         }
         self.extension = extension;
         Ok(())

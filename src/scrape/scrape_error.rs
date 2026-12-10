@@ -1,6 +1,7 @@
 use std::fmt::{Display, Formatter};
 
 /// A scraping error.
+#[non_exhaustive]
 #[derive(Clone, Debug)]
 pub enum ScrapeError {
     /// An invalid selection.
