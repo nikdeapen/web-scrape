@@ -6,7 +6,6 @@
 // So clients do not have to declare them separately and keep the versions in sync.
 pub use address;
 pub use clerr;
-pub use enc;
 pub use file_storage;
 pub use http;
 pub use reqwest;

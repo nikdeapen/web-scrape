@@ -14,9 +14,6 @@ pub enum Error {
     /// There was an error reading or writing the cache storage.
     Storage(file_storage::Error),
 
-    /// There was an error encoding the cache file name.
-    Encoding(enc::Error),
-
     /// The web data was not properly UTF-8 encoded.
     InvalidString(FromUtf8Error),
 
@@ -85,12 +82,6 @@ impl From<file_storage::Error> for Error {
     }
 }
 
-impl From<enc::Error> for Error {
-    fn from(error: enc::Error) -> Self {
-        Self::Encoding(error)
-    }
-}
-
 impl From<reqwest::Error> for Error {
     fn from(error: reqwest::Error) -> Self {
         Self::Source(error)
@@ -108,7 +99,6 @@ impl Display for Error {
         match self {
             Self::Other(report) => write!(f, "{}", report),
             Self::Storage(error) => write!(f, "storage error: {}", error),
-            Self::Encoding(error) => write!(f, "encoding error: {}", error),
             Self::InvalidString(error) => write!(f, "invalid utf-8 string: {}", error),
             Self::InvalidResponseStatus(status) => {
                 write!(f, "invalid response status: {}", status)
@@ -143,7 +133,6 @@ impl std::error::Error for Error {
         match self {
             Self::Other(report) => Some(report),
             Self::Storage(error) => Some(error),
-            Self::Encoding(error) => Some(error),
             Self::InvalidString(error) => Some(error),
             #[cfg(feature = "json")]
             Self::InvalidJson { error, .. } => Some(error),

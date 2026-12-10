@@ -8,8 +8,10 @@ impl WebCache {
 
     /// Reads the optional cached data for the `url`.
     ///
-    /// The `local` cache is read first, then the `remote` cache.
-    /// A `remote` hit is written back to the `local` cache.
+    /// # Note
+    /// - The `local` cache is read first, then the `remote` cache.
+    /// - A `remote` hit is written back to the `local` cache.
+    /// - A failed write-back is ignored, since the data was read.
     pub fn read(&self, url: &WebUrl) -> Result<Option<Vec<u8>>, Error> {
         if let Some(local) = &self.local
             && let Some(data) = self.read_root(url, local)?
@@ -20,7 +22,7 @@ impl WebCache {
             && let Some(data) = self.read_root(url, remote)?
         {
             if let Some(local) = &self.local {
-                self.write_root(url, data.as_slice(), local)?;
+                let _ = self.write_root(url, data.as_slice(), local);
             }
             return Ok(Some(data));
         }
