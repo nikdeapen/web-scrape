@@ -5,7 +5,7 @@ description = "This library aids in scraping data from the web."
 repository = "https://github.com/nikdeapen/web-scrape"
 edition = "2024"
 license = "MIT"
-rust-version = "1.89"
+rust-version = "1.94.1"
 keywords = ["scrape", "scraping", "web", "cache", "http"]
 categories = ["caching", "web-programming::http-client"]
 include = ["src/", "CHANGELOG.md", "LICENSE", "README.md"]
@@ -27,9 +27,9 @@ json = ["dep:serde", "dep:serde_json"]
 
 [dependencies]
 address = "0.29.0"
-clerr = "0.12.0"
-enc = { version = "0.22.0", default-features = false, features = ["hex"] }
-file-storage = "0.11.0"
+clerr = "0.13.0"
+enc = { version = "0.23.0", default-features = false, features = ["alloc", "hex"] }
+file-storage = "0.12.0"
 web-url = "0.14.0"
 
 http = "1.6.0"
