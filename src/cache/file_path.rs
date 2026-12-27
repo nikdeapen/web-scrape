@@ -1,7 +1,7 @@
 use crate::Error;
 use crate::cache::WebCache;
 use address::{HostRef, IPAddress};
-use enc::hex::HexEncoder;
+use enc::hex::Hex;
 use file_storage::{FilePath, FolderPath};
 use sha2::{Digest, Sha256};
 use web_url::WebUrl;
@@ -16,9 +16,9 @@ impl WebCache {
         let path: String = self.relative_path(url);
         let file: FilePath = root
             .clone_with_extra_capacity(path.len())
-            .to_path()
+            .into_path()
             .with_appended(&path)
-            .to_file()
+            .into_file()
             .map_err(Error::Storage)?;
         Ok(file)
     }
@@ -27,7 +27,7 @@ impl WebCache {
     pub(super) fn host_path(&self, host: HostRef, root: &FolderPath) -> FolderPath {
         let path: String = format!("{}/", self.host_folder_name(host));
         root.clone_with_extra_capacity(path.len())
-            .to_path()
+            .into_path()
             .with_appended(&path)
             .make_folder()
     }
@@ -86,13 +86,7 @@ impl WebCache {
     /// - The hex is lowercase, so the file names are safe on case-insensitive file systems.
     fn hash(&self, key: &str) -> String {
         let digest: [u8; 32] = Sha256::digest(key.as_bytes()).into();
-        let mut hash: String = String::with_capacity(digest.len() * 2);
-        for byte in digest {
-            let (high, low): (char, char) = HexEncoder::LOWER.encode_chars(byte);
-            hash.push(high);
-            hash.push(low);
-        }
-        hash
+        Hex::LOWER.encode_as_string(digest)
     }
 }
 

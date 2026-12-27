@@ -7,8 +7,8 @@
 - Raised the dependencies that are re-exported with breaking changes, since their types are part of
   the public API:
     - `address` from 0.20 to 0.29.
-    - `clerr` from 0.11 to 0.12.
-    - `file-storage` from 0.9 to 0.11.
+    - `clerr` from 0.11 to 0.13.
+    - `file-storage` from 0.9 to 0.12.
     - `scraper` from 0.27 to 0.29.
     - `web-url` from 0.11 to 0.14.
 - Removed `WebCache::encoder`, `set_encoder`, & `with_encoder`, since a file name is now a hash.
@@ -67,11 +67,11 @@
 - Marked the `Authorization`, `Proxy-Authorization`, & `Cookie` header values as sensitive in
   `WebSource::set_header`, so the `Debug` output of a source does not show them.
 - Turned on the `gzip` feature of `reqwest`, so gzip responses are decompressed.
-- Raised the `enc` dependency from 0.20 to 0.22 & turned off its default features.
+- Raised the `enc` dependency from 0.20 to 0.23 & turned off its default features.
 - Raised the minimum versions of `http`, `reqwest`, `serde`, & `serde_json` to their latest.
 - Added the `sha2` dependency for the cache file names.
 - Moved the crate to the 2024 edition.
-- Set the minimum Rust version to 1.89, which `file-storage` 0.11 needs through `uuid` 1.29.
+- Set the minimum Rust version to 1.94.1, which `file-storage` 0.12 needs.
   Raising it is a breaking change.
 - Added `#[must_use]` to the getters & the builders that return `Self`.
 - Made the README the crate docs & added the docs of the modules & the error fields.
