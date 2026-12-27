@@ -78,7 +78,7 @@ only downloads the data when it is not cached.
 - The `_str` variants, like `get_str`, parse the URL first.
 - Only `http` & `https` URLs are downloaded. Any other scheme is an `Error::UnsupportedScheme`.
 - A `200` response is the content & a `204` response is empty content. Any other status is an
-  `Error::InvalidResponseStatus`, which holds the URL & the status.
+  `Error::InvalidResponseStatus`, which holds the URL, the status, & the response headers.
 - The text is decoded as UTF-8, so text in another encoding is an `Error::InvalidString`.
 - The fragment of the URL is not sent, since a fragment is only for the client.
 - A gzip response is decompressed.
