@@ -1,6 +1,7 @@
 use crate::Error;
 use crate::source::WebSource;
 use http::StatusCode;
+use http::header::{Entry, HeaderMap, SET_COOKIE};
 use reqwest::blocking::{Request, Response};
 use web_url::{Scheme, WebUrl};
 
@@ -21,8 +22,20 @@ impl WebSource {
             status => Err(Error::InvalidResponseStatus {
                 url: url.clone(),
                 status,
+                headers: Box::new(self.error_headers(response.headers())),
             }),
         }
+    }
+
+    /// Gets the response `headers` for an error, with the `Set-Cookie` values marked as sensitive.
+    fn error_headers(&self, headers: &HeaderMap) -> HeaderMap {
+        let mut headers: HeaderMap = headers.clone();
+        if let Entry::Occupied(mut cookies) = headers.entry(SET_COOKIE) {
+            cookies
+                .iter_mut()
+                .for_each(|cookie| cookie.set_sensitive(true));
+        }
+        headers
     }
 
     /// Creates the `GET` request for the `url`, without its fragment.

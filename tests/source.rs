@@ -77,6 +77,11 @@ impl TestServer {
                 .with_header(Self::header("Location", "/text")),
             "/gzip" => Response::from_data(GZIP_BODY.to_vec())
                 .with_header(Self::header("Content-Encoding", "gzip")),
+            "/busy" => Response::from_string("busy")
+                .with_status_code(429)
+                .with_header(Self::header("Retry-After", "30"))
+                .with_header(Self::header("Set-Cookie", "a=secret-1"))
+                .with_header(Self::header("Set-Cookie", "b=secret-2")),
             _ => Response::from_string("not found").with_status_code(404),
         }
     }
@@ -137,7 +142,7 @@ fn get_errors() {
 
     let error: Error = source.get(&server.url("/missing")).unwrap_err();
     assert!(
-        matches!(&error, Error::InvalidResponseStatus { url, status }
+        matches!(&error, Error::InvalidResponseStatus { url, status, .. }
             if *status == StatusCode::NOT_FOUND && url.path().as_str() == "/missing"),
         "error={error:?}"
     );
@@ -159,6 +164,25 @@ fn get_errors() {
         !format!("{error} {error:?}").contains("secret"),
         "error={error:?}"
     );
+}
+
+#[test]
+fn get_error_headers() {
+    let server: TestServer = TestServer::start();
+    let source: WebSource = WebSource::default();
+
+    let error: Error = source.get(&server.url("/busy")).unwrap_err();
+    let debug: String = format!("{error:?}");
+    let Error::InvalidResponseStatus {
+        status, headers, ..
+    } = error
+    else {
+        panic!("error={debug}");
+    };
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(headers["retry-after"], "30");
+    assert_eq!(headers.get_all("set-cookie").iter().count(), 2);
+    assert!(!debug.contains("secret"), "error={debug}");
 }
 
 #[test]

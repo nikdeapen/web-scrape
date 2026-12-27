@@ -1,6 +1,6 @@
 use crate::scrape::ScrapeError;
 use clerr::Report;
-use http::StatusCode;
+use http::{HeaderMap, StatusCode};
 use std::fmt::{Display, Formatter};
 use std::string::FromUtf8Error;
 use web_url::{ValueError, WebUrl};
@@ -25,6 +25,13 @@ pub enum Error {
 
         /// The status code of the response.
         status: StatusCode,
+
+        /// The headers of the response, like `Retry-After`.
+        ///
+        /// # Note
+        /// - The `Set-Cookie` values are marked as sensitive.
+        /// - So the `Debug` output of the error does not show them.
+        headers: Box<HeaderMap>,
     },
 
     /// The URL was invalid.
@@ -102,7 +109,7 @@ impl Display for Error {
             Self::Other(report) => write!(f, "{}", report),
             Self::Storage(error) => write!(f, "storage error: {}", error),
             Self::InvalidString(error) => write!(f, "invalid utf-8 string: {}", error),
-            Self::InvalidResponseStatus { url, status } => {
+            Self::InvalidResponseStatus { url, status, .. } => {
                 write!(f, "invalid response status {} from '{}'", status, url)
             }
             Self::InvalidUrl(error) => write!(f, "invalid url: {}", error),

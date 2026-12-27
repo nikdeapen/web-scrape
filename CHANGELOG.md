@@ -20,7 +20,10 @@
   `InvalidUrl` error.
 - Changed `Error::InvalidHeader` to hold the `http::Error`, rather than its message.
 - Changed `Error::InvalidExtension` to hold only the extension, rather than a message.
-- Changed `Error::InvalidResponseStatus` to hold the URL of the request & the status.
+- Changed `Error::InvalidResponseStatus` to hold the URL of the request, the status, & the headers
+  of the response:
+    - So a client can wait as long as a `Retry-After` header says.
+    - The `Set-Cookie` values are marked as sensitive, so its `Debug` output does not show them.
 - Changed the URL of `Error::InvalidJson` from a `String` to a `WebUrl`.
 - Made `WebSource::parse_url` private, since it does not use the source.
 - Added `#[non_exhaustive]` to `ScrapeError`, so a new variant is not a breaking change.

@@ -18,6 +18,8 @@
 - Only `http` & `https` URLs are downloaded, since the client is an HTTP client.
 - Another scheme is an `Error::UnsupportedScheme`, not an `InvalidUrl`, since the URL is valid.
 - Only a `200` or `204` response is content, so an error page is never returned or cached.
+- The error of any other status holds the response headers, so a client can read `Retry-After`.
+- Those headers are boxed, so the error stays small in the errors of a client.
 - A `204` response is not cached, so the next get asks the server again.
 - The fragment is not sent, since a fragment is only for the client.
 - The text is decoded as UTF-8 only. Decoding by the `Content-Type` charset is future work.
@@ -58,6 +60,7 @@
 - The rest of the URL is still shown, so a secret in its path or query can leak.
 - `set_header` marks the `Authorization`, `Proxy-Authorization`, & `Cookie` values as sensitive.
 - So the `Debug` output of a source does not show them.
+- The `Set-Cookie` values of a response are marked too, since an error holds its headers.
 - A header inserted through `headers_mut` is not marked, so it must be marked by the caller.
 - The cache is keyed by the URL only, so a page downloaded with credentials is in the cache.
 - A source that shares the cache folder reads that page without the credentials.
